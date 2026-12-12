@@ -93,3 +93,5 @@ if (( $+commands[atuin] ))
 then
   eval "$(atuin init zsh)"
 fi
+
+alias lockauto='sudo pkill -9 -x automationmode-writer'
