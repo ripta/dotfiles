@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+#
+# gh-actions-minutes: sum GitHub Actions job runtime for a repo since a date,
+# grouped by runner OS.
+#
+# Job timings are cached in SQLite. A run attempt that has completed never
+# changes, so its jobs are fetched once and kept forever. A re-run bumps the
+# run's run_attempt. That makes the cached jobs stale, and they are fetched
+# again. Runs still in progress are stored but refetched on the next call.
+#
+# Usage: gh-actions-minutes [owner/repo] [since-date]
+#
+# The repo defaults to the one for the current directory. The date defaults
+# to the first of this month.
+#
+# Cache: ${ACTIONS_MINUTES_DB}, default ~/.cache/actions-minutes.sqlite
+set -euo pipefail
+
+repo="${1:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
+since="${2:-$(date +%Y-%m-01)}"
+db="${ACTIONS_MINUTES_DB:-${XDG_CACHE_HOME:-${HOME}/.cache}/actions-minutes.sqlite}"
+
+mkdir -p "$(dirname "${db}")"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/actions-minutes.XXXXXX")"
+trap 'rm -rf "${tmp}"' EXIT
+
+# Quote a string as an SQL literal.
+q() { printf "'%s'" "${1//\'/\'\'}"; }
+R="$(q "${repo}")"
+RUNS="$(q "${tmp}/runs.json")"
+JOBS="$(q "${tmp}/jobs.json")"
+
+sqlite3 "${db}" <<'SQL'
+CREATE TABLE IF NOT EXISTS runs (
+  repo        TEXT    NOT NULL,
+  run_id      INTEGER NOT NULL,
+  run_attempt INTEGER NOT NULL,
+  status      TEXT    NOT NULL,
+  created_at  TEXT    NOT NULL,
+  PRIMARY KEY (repo, run_id)
+);
+CREATE TABLE IF NOT EXISTS jobs (
+  repo         TEXT    NOT NULL,
+  job_id       INTEGER NOT NULL,
+  run_id       INTEGER NOT NULL,
+  run_attempt  INTEGER NOT NULL,
+  labels       TEXT    NOT NULL,
+  started_at   TEXT,
+  completed_at TEXT,
+  PRIMARY KEY (repo, job_id)
+);
+SQL
+
+# The run list is always fetched. It is how new runs and re-runs are found.
+gh api -X GET "repos/${repo}/actions/runs" -f created=">=${since}" -f per_page=100 --paginate \
+  --jq '.workflow_runs[] | {id, run_attempt, status, created_at}' | jq -s . >"${tmp}/runs.json"
+
+# A run needs fetching if it is new, was not completed when cached, or was re-run.
+stale="$(sqlite3 "${db}" "
+  SELECT n.value->>'id'
+  FROM json_each(readfile(${RUNS})) n
+  LEFT JOIN runs r ON r.repo = ${R} AND r.run_id = n.value->>'id'
+  WHERE r.run_id IS NULL
+     OR r.status <> 'completed'
+     OR r.run_attempt <> n.value->>'run_attempt';")"
+
+total="$(jq length "${tmp}/runs.json")"
+count="$(printf '%s' "${stale}" | grep -c . || true)"
+echo "runs: ${total} since ${since}, fetching jobs for ${count}" >&2
+
+for id in ${stale}; do
+  # filter=all includes jobs from every re-run attempt.
+  gh api -X GET "repos/${repo}/actions/runs/${id}/jobs" -f filter=all -f per_page=100 --paginate \
+    --jq '.jobs[] | {id, run_attempt, labels: (.labels | join(",")), started_at, completed_at}' |
+    jq -s . >"${tmp}/jobs.json"
+
+  # The run row records the status seen in the run list, which was fetched
+  # before these jobs. A run listed as completed therefore has final jobs.
+  sqlite3 "${db}" "
+    BEGIN;
+    DELETE FROM jobs WHERE repo = ${R} AND run_id = ${id};
+    INSERT INTO jobs
+      SELECT ${R}, value->>'id', ${id}, value->>'run_attempt', value->>'labels',
+             value->>'started_at', value->>'completed_at'
+      FROM json_each(readfile(${JOBS}));
+    INSERT OR REPLACE INTO runs
+      SELECT ${R}, value->>'id', value->>'run_attempt', value->>'status', value->>'created_at'
+      FROM json_each(readfile(${RUNS}))
+      WHERE value->>'id' = ${id};
+    COMMIT;"
+done
+
+# GitHub rounds each job up to a whole minute, shown as rounded_minutes.
+sqlite3 -header -column "${db}" "
+  SELECT CASE
+           WHEN labels LIKE '%macos%'   THEN 'macos'
+           WHEN labels LIKE '%windows%' THEN 'windows'
+           WHEN labels LIKE '%ubuntu%' OR labels LIKE '%linux%' THEN 'linux'
+           ELSE labels
+         END                    AS runner,
+         count(*)               AS jobs,
+         round(sum(secs) / 60.0, 1) AS raw_minutes,
+         sum((secs + 59) / 60)  AS rounded_minutes
+  FROM (
+    SELECT j.labels, unixepoch(j.completed_at) - unixepoch(j.started_at) AS secs
+    FROM jobs j
+    JOIN runs r USING (repo, run_id)
+    WHERE j.repo = ${R}
+      AND r.created_at >= $(q "${since}")
+      AND j.started_at IS NOT NULL
+      AND j.completed_at IS NOT NULL
+  )
+  GROUP BY runner
+  ORDER BY runner;"
