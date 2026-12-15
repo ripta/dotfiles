@@ -41,6 +41,16 @@ function aws_profiles {
 
 compctl -K aws_profiles asp
 
+# The CLI's external alias for `switch` would sit as a parent of the subshell.
+aws() {
+  if [[ $1 == switch ]]; then
+    shift
+    aws-choose-profile "$@"
+  else
+    command aws "$@"
+  fi
+}
+
 if _homebrew-installed && _awscli-homebrew-installed ; then
   _aws_zsh_completer_path=$_brew_prefix/libexec/bin/aws_zsh_completer.sh
 else
