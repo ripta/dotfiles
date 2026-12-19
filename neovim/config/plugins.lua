@@ -52,16 +52,13 @@ local function init(use)
   -- Package manager for LSP, DAP, linters, and formatters
   use {
     'williamboman/mason.nvim',
-    config = function()
-      require('mason').setup()
-    end,
   }
   use {
     'williamboman/mason-lspconfig.nvim',
     config = function()
-      require('mason-lspconfig').setup({
-        automatic_installation = true,
-      })
+      -- mason must be set up first, and packer doesn't guarantee config order
+      require('mason').setup()
+      require('mason-lspconfig').setup()
     end,
   }
 
@@ -110,61 +107,74 @@ local function init(use)
     'neovim/nvim-lspconfig',
     after = 'cmp-nvim-lsp',
     config = function()
-      local cfg = require('lspconfig')
-
-      -- dagger provides an lsp for cuelang
-      cfg.dagger.setup {}
-      cfg.gopls.setup {}
-      cfg.rust_analyzer.setup {
+      vim.lsp.config('rust_analyzer', {
         settings = {
           ['rust-analyzer'] = {
             cargo = { allFeatures = true },
-            checkOnSave = {
+            check = {
               command = 'clippy',
               extraArgs = { '--no-deps' },
             },
           },
         },
+      })
+
+      -- Only enable servers that are installed, to avoid a warning per buffer
+      local servers = {
+        cue           = 'cue',
+        gopls         = 'gopls',
+        rust_analyzer = 'rust-analyzer',
+        terraformls   = 'terraform-ls',
+        tsc           = 'tsc', -- built into TypeScript 7+; ts_ls needs older versions
+        yamlls        = 'yaml-language-server',
       }
-      cfg.terraformls.setup {}
-      cfg.tsserver.setup {}
-      cfg.yamlls.setup {}
+      for name, exe in pairs(servers) do
+        if vim.fn.executable(exe) == 1 then
+          vim.lsp.enable(name)
+        end
+      end
     end,
   }
 
   -- Incremental syntax highlighter
   use {
     'nvim-treesitter/nvim-treesitter',
-    event = 'BufReadPost',
-    run = function()
-      local fn = require('nvim-treesitter.install').update({ with_sync = true })
-      fn()
-    end,
+    branch = 'main',
+    run = ':TSUpdate',
     config = function()
-      require('nvim-treesitter.configs').setup({
-        ensure_installed = {
-          -- Required since neovim-0.8.0 https://github.com/nvim-treesitter/nvim-treesitter/issues/3092
-          -- although 'help' is not available
-          'c', 'lua', 'vim',
-
-          -- Customized groups of languages
-          'bash', 'cpp', 'css', 'diff',
+      -- Installing parsers requires the tree-sitter CLI
+      if vim.fn.executable('tree-sitter') == 1 then
+        require('nvim-treesitter').install({
+          'bash', 'c', 'cpp', 'css', 'diff',
           'gitignore', 'go', 'graphql', 'html',
-          'java', 'javascript', 'json',
-          'markdown', 'perl', 'python', 'regex',
+          'java', 'javascript', 'json', 'lua',
+          'markdown', 'markdown_inline', 'perl', 'python', 'regex',
           'rust', 'sql', 'svelte', 'terraform', 'toml', 'tsx',
-          'typescript', 'vimdoc', 'yaml',
-        },
-        sync_install = true,
-        auto_install = true,
-        highlight = {
-          enable = true,
-        },
-        indent = {
-          enable = true,
-          -- disable = { 'python' },
-        },
+          'typescript', 'vim', 'vimdoc', 'yaml',
+        })
+      end
+
+      local function start(buf)
+        -- Fails when there is no parser for the filetype; keep regex syntax
+        if pcall(vim.treesitter.start, buf) then
+          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+      end
+
+      -- Register the built-in filetype autocmds first, so that their indentexpr
+      -- doesn't override the one set in start()
+      vim.cmd('filetype plugin indent on')
+      vim.api.nvim_create_autocmd('FileType', {
+        group = vim.api.nvim_create_augroup('treesitter_start', { clear = true }),
+        callback = function(ev) start(ev.buf) end,
       })
+
+      -- `syntax on` in options.vim may have already loaded the first buffer
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= '' then
+          start(buf)
+        end
+      end
     end,
   }
 
