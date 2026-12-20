@@ -1,202 +1,199 @@
-tap "browsh-org/browsh"
-tap "cue-lang/tap"
-tap "derailed/k9s"
-tap "env0/terratag"
-tap "goreleaser/tap"
-tap "homebrew/bundle"
-tap "homebrew/cask"
-tap "homebrew/cask-versions"
-tap "homebrew/core"
-tap "homebrew/services"
-tap "itchyny/tap"
-tap "jmespath/jmespath"
-tap "ksonnet/tap"
-tap "linuxkit/linuxkit"
-tap "mike-engel/jwt-cli"
-tap "mmcquillan/tools"
-tap "owenthereal/upterm"
-tap "txn2/tap"
-tap "tylerbrock/saw"
-tap "wagoodman/dive"
-brew "ca-certificates"
-brew "python@3.9"
-brew "asciinema"
-brew "autoconf"
-brew "libtool"
-brew "unixodbc"
-brew "asdf", link: false
-brew "augeas"
-brew "aws-iam-authenticator"
+tap "goreleaser/tap", trusted: true
+tap "openrouterlabs/tap", "https://github.com/OpenRouterLabs/homebrew-tap"
+tap "oven-sh/bun", trusted: true
+tap "pchalasani/tap"
+tap "wader/tap", trusted: true
+# Simple, modern, secure file encryption
+brew "age"
+# Declarative CLI Version manager
+brew "aqua"
+# Improved shell history for zsh, bash, fish and nushell
+brew "atuin"
+# Official Amazon AWS command-line interface
 brew "awscli"
-brew "awslogs"
-brew "bash"
-brew "bazel"
-brew "bcrypt"
-brew "broot"
-brew "freetype"
-brew "gettext"
-brew "glib"
-brew "pixman"
-brew "cairo"
-brew "cayley", restart_service: true
-brew "dialog"
-brew "certbot"
-brew "cfssl"
-brew "chruby"
-brew "cli53"
-brew "clinfo"
-brew "libsigsegv"
-brew "clisp"
-brew "cln"
-brew "cmake"
-brew "corectl"
-brew "cowsay"
-brew "curl"
+# Command-line benchmark tool
+brew "bench"
+# CLI tool for analyzing Claude Code usage from local JSONL files
+brew "ccusage"
+# GNU File, Shell, and Text utilities
+brew "coreutils"
+# Static analysis of C and C++ code
+brew "cppcheck"
+# Tool for interacting with remote images and registries
+brew "crane"
+# Validate and define text-based and dynamic configuration
+brew "cue"
+# Modern diagram scripting language that turns text to diagrams
+brew "d2"
+# Load/unload environment variables based on $PWD
 brew "direnv"
-brew "docker-credential-helper-ecr"
-brew "doctl"
-brew "doitlive"
-brew "dos2unix"
-brew "dylibbundler"
-brew "node"
-brew "emscripten"
-brew "espeak"
-brew "exercism"
+# Tool for exploring each layer in a docker image
+brew "dive"
+# Perl lib for reading and writing EXIF metadata
 brew "exiftool"
-brew "fd"
-brew "lame"
-brew "x264"
-brew "xvid"
+# EXIF and IPTC metadata manipulation library and tools
+brew "exiv2"
+# Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
-brew "fswatch"
+# Command-line fuzzy finder written in Go
 brew "fzf"
+# GNU awk utility
 brew "gawk"
-brew "isl"
-brew "libmpc"
-brew "gcc"
-brew "gdk-pixbuf"
-brew "ghc"
-brew "gist"
+# GitHub command-line tool
+brew "gh"
+# Interpreter for PostScript and PDF
+brew "ghostscript"
+# Distributed revision control system
 brew "git"
-brew "git-secrets"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
+# Quickly rewrite git repository history
+brew "git-filter-repo"
+# Git extension for versioning large files
+brew "git-lfs"
+# Render markdown on the CLI
 brew "glow"
-brew "gnu-tar"
-brew "libevent"
+# GNU Privacy Guard (OpenPGP)
 brew "gnupg"
-brew "pango"
-brew "gnuplot"
-brew "gojq"
+# Open source programming language to build simple/reliable/efficient software
+brew "go"
+# Language server for the Go language
 brew "gopls"
-brew "jasper"
-brew "netpbm"
-brew "gts"
-brew "librsvg"
+# Graph visualization software from AT&T and Bell Labs
 brew "graphviz"
-brew "grpcurl"
+# Make JSON greppable
+brew "gron"
+# Kubernetes package manager
+brew "helm"
+# Agent multiplexer that lives in your terminal
+brew "herdr"
+# Improved top (interactive process viewer)
 brew "htop"
-brew "httpie"
-brew "hub"
+# Configurable static site generator
 brew "hugo"
-brew "libheif"
+# Full-rich client for the Registry Data Access Protocol (RDAP) sponsored by ICANN
+brew "icann-rdap"
+# Tools and libraries to manipulate images in select formats
 brew "imagemagick"
+# Download media from Instagram
+brew "instaloader"
+# Calculate various network masks, etc. from a given IP address
 brew "ipcalc"
-brew "janet"
-brew "jid"
-brew "json-table"
-brew "jsonnet"
-brew "krb5"
-brew "leiningen"
-brew "libqalculate"
-brew "libssh"
-brew "libssh2"
-brew "libxml2"
-brew "llvm"
-brew "luajit"
-brew "mercurial"
-brew "micro"
+# Command-line pager for JSON data
+brew "jless"
+# Lightweight and flexible command-line JSON processor
+brew "jq"
+# Collection of tools that nobody wrote when UNIX was young
 brew "moreutils"
-brew "mtr"
+# CLI for doing all things nostr
+brew "nak"
+# NCurses Disk Usage
 brew "ncdu"
+# Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
-brew "ngrep"
-brew "octant"
-brew "socat"
-brew "openshift-cli"
-brew "p7zip"
-brew "packer"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+# Create, run, and share large language models (LLMs)
+brew "ollama"
+# AI coding agent, built for the terminal
+brew "opencode"
+# OCI Registry As Storage
+brew "oras"
+# Swiss-army knife of markup format conversion
 brew "pandoc"
-brew "peco"
-brew "perl"
-brew "polyml"
-brew "protobuf"
-brew "proxytunnel"
+# PDF rendering library (based on the xpdf-3.0 code base)
+brew "poppler"
+# Terminal slideshow tool
+brew "presenterm"
+# Unix pager optimized for psql
+brew "pspg"
+# Monitor data's progress through a pipe
 brew "pv"
-brew "pwgen"
-brew "r"
-brew "rakudo-star"
-brew "ruby"
-brew "ruby-install"
-brew "rust"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.11"
+# Simple and easy-to-use library to learn videogames programming
+brew "raylib"
+# RC file (dotfile) management
+brew "rcm"
+# Unit conversion tool and library written in rust
+brew "rink"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
+# Powerful, clean, object-oriented scripting language
+brew "ruby", link: false
+# Markdown Linter and Formatter written in Rust
+brew "rumdl"
+# Experimental Rust compiler front-end for IDEs
 brew "rust-analyzer"
+# Rust toolchain installer
+brew "rustup"
+# CLI sampling profiler
+brew "samply"
+# Fast and accurate code counter with complexity and COCOMO estimates
+brew "scc"
+# Static analysis and lint tool, for (ba)sh scripts
 brew "shellcheck"
-brew "shfmt"
-brew "siege"
-brew "smlnj"
+# SOcket CAT: netcat on steroids
+brew "socat"
+# Editor of encrypted files
 brew "sops"
-brew "sox"
-brew "speedtest-cli"
-brew "swig"
-brew "sysdig"
+# Data wrangler with jq-like query language
+brew "sq"
+# Advanced proxy caching server for HTTP, HTTPS, FTP, and Gopher
+brew "squid"
+# Terraform Language Server
 brew "terraform-ls"
-brew "the_platinum_searcher"
-brew "tinc"
-brew "tmate"
-brew "tmux"
-brew "tmux-cssh"
-brew "tree"
+# Granddaddy of HTML tools, with support for modern standards
+brew "tidy-html5"
+# Parser generator tool
 brew "tree-sitter-cli"
+# Vulnerability scanner for container images, file systems, and Git repos
+brew "trivy"
+# Language for application scale JavaScript development
 brew "typescript"
-brew "unrar"
-brew "vim"
-brew "watch"
-brew "wget"
-brew "wireshark", link: false
-brew "wxwidgets"
-brew "xhyve", args: ["HEAD"]
-brew "youtube-dl"
+# Markup-based typesetting system
+brew "typst"
+# Extremely fast Python package installer and resolver, written in Rust
+brew "uv"
+# Syntax-aware linter for prose
+brew "vale"
+# Language Server for Yaml Files
 brew "yaml-language-server"
-brew "browsh-org/browsh/browsh"
-brew "cue-lang/tap/cue"
-brew "derailed/k9s/k9s"
-brew "goreleaser/tap/goreleaser"
-brew "jmespath/jmespath/jp"
-brew "ksonnet/tap/ks"
-brew "linuxkit/linuxkit/linuxkit", args: ["HEAD"]
-brew "mike-engel/jwt-cli/jwt-cli"
-brew "owenthereal/upterm/upterm"
-brew "tylerbrock/saw/saw"
-brew "wagoodman/dive/dive"
-cask "1password"
+# Tool for managing your YubiKey configuration
+brew "ykman"
+# Process YAML, JSON, XML, CSV and properties documents from the CLI
+brew "yq"
+# Feature-rich command-line audio/video downloader
+brew "yt-dlp"
+# Programming language designed for robustness, optimality, and clarity
+brew "zig"
+# Language Server for Zig
+brew "zls"
+# CLI for running coding agents and building declarative agents
+brew "openrouterlabs/tap/ori", trusted: true
+# Incredibly fast JavaScript runtime, bundler, transpiler and package manager - all in one.
+brew "oven-sh/bun/bun"
+# Fast TUI for searching Claude Code and Codex sessions
+brew "pchalasani/tap/aichat-search"
+# jq for binary formats
+brew "wader/tap/fq"
+# Command-line interface for 1Password
 cask "1password-cli"
-cask "alfred"
-cask "dropbox"
-cask "firefox"
-cask "ipfs"
-cask "iterm2"
-cask "java8"
-cask "julia"
-cask "keepassxc"
-cask "lens"
-cask "macdown"
+# Terminal-based AI coding assistant
+cask "claude-code@latest"
+# OpenAI's coding agent that runs in your terminal
+cask "codex"
+# Release engineering, simplified
+cask "goreleaser/tap/goreleaser"
+# Full TeX Live distribution with GUI applications
 cask "mactex"
-cask "mailplane"
-cask "michaelvillar-timer"
-cask "obs"
-cask "obs-virtualcam"
-cask "oclint"
-cask "osxfuse"
-cask "ripcord"
-cask "slack"
-cask "visual-studio-code"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
+# Replacement for Docker Desktop
+cask "orbstack"
+# Multimedia player
 cask "vlc"
-cask "wireshark"
+# GPU-accelerated cross-platform terminal emulator and multiplexer
+cask "wezterm@nightly"
+# Multiplayer code editor
+cask "zed"
