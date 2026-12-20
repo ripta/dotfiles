@@ -31,8 +31,6 @@ brew "direnv"
 brew "dive"
 # Perl lib for reading and writing EXIF metadata
 brew "exiftool"
-# EXIF and IPTC metadata manipulation library and tools
-brew "exiv2"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
 # Command-line fuzzy finder written in Go
@@ -59,8 +57,6 @@ brew "gnupg"
 brew "go"
 # Language server for the Go language
 brew "gopls"
-# Graph visualization software from AT&T and Bell Labs
-brew "graphviz"
 # Make JSON greppable
 brew "gron"
 # Kubernetes package manager
@@ -93,8 +89,6 @@ brew "ncdu"
 brew "neovim"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
-# Create, run, and share large language models (LLMs)
-brew "ollama"
 # AI coding agent, built for the terminal
 brew "opencode"
 # OCI Registry As Storage
@@ -151,8 +145,6 @@ brew "tree-sitter-cli"
 brew "trivy"
 # Language for application scale JavaScript development
 brew "typescript"
-# Markup-based typesetting system
-brew "typst"
 # Extremely fast Python package installer and resolver, written in Rust
 brew "uv"
 # Syntax-aware linter for prose
