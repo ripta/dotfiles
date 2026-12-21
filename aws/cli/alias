@@ -2,6 +2,8 @@
 
 whoami = sts get-caller-identity
 
+whereami = sts get-caller-identity --query Account --output text
+
 info = !f() {
     env | sort | grep -e AWS_ -e SHLVL | cat
   }; f
