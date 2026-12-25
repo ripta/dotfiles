@@ -15,6 +15,8 @@
 #
 # Cache: ${ACTIONS_MINUTES_DB}, default ~/.cache/actions-minutes.sqlite
 set -euo pipefail
+# Needs bash 4.4. Older versions, such as the one in macOS, go without it.
+shopt -s inherit_errexit 2>/dev/null || true
 
 repo="${1:-$(gh repo view --json nameWithOwner --jq .nameWithOwner)}"
 since="${2:-$(date +%Y-%m-01)}"
