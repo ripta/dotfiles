@@ -26,3 +26,6 @@ cscope.out
 *.un~
 .netrwhist
 *~
+
+**/.claude/settings.local.json
+CLAUDE.local.md
