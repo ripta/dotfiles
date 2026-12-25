@@ -161,7 +161,9 @@ local function init(use)
 
       local function start(buf)
         -- Fails when there is no parser for the filetype; keep regex syntax
-        if pcall(vim.treesitter.start, buf) then
+        -- Markdown keeps autoindent: the treesitter indentexpr returns 0 inside
+        -- list items, which breaks the hanging indent when formatting with gq
+        if pcall(vim.treesitter.start, buf) and vim.bo[buf].filetype ~= 'markdown' then
           vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
       end
