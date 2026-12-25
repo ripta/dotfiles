@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+#
+# Run the neovim config tests against the installed config, each in a fresh
+# headless neovim. A test is a Lua file that raises an error to fail.
+#
+# Usage: neovim/tests/run [spec-file...]
+#
+# With no arguments, every *_spec.lua next to this script is run.
+
+set -euo pipefail
+
+tests_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ $# -eq 0 ]]; then
+  set -- "${tests_dir}"/*_spec.lua
+fi
+
+# Plugin configs run from packer's compiled file, not from plugins.lua
+plugins="${tests_dir}/../config/plugins.lua"
+compiled="${XDG_DATA_HOME:-${HOME}/.local/share}/nvim/site/lua/packer_compiled.lua"
+if [[ "${plugins}" -nt "${compiled}" ]]; then
+  echo "warning: plugins.lua is newer than packer_compiled.lua; run :PackerCompile" >&2
+fi
+
+failed=0
+for spec in "$@"; do
+  name="$(basename "${spec}")"
+  # shellcheck disable=SC2016
+  if output="$(NVIM_SPEC="${spec}" nvim --headless \
+    -c 'lua local ok, err = pcall(dofile, vim.env.NVIM_SPEC); if not ok then io.stderr:write(tostring(err), "\n"); vim.cmd("cquit 1") end' \
+    -c 'qa!' </dev/null 2>&1)"; then
+    echo "ok    ${name}"
+  else
+    echo "FAIL  ${name}"
+    printf '%s\n' "${output}"
+    failed=1
+  fi
+done
+
+exit "${failed}"
