@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#
+# Runs the neovim config tests against a fresh install of the config and its
+# plugins, in a temporary HOME. Needs git and python3. Downloads neovim when it
+# is not installed, which only works on x86_64 Linux.
+
+set -euo pipefail
+
+NVIM_VERSION=v0.13.0
+NVIM_SHA256=c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+work="$(mktemp -d "${TMPDIR:-/tmp}/neovim-test.XXXXXX")"
+# shellcheck disable=SC2064 # expand work now, while it is set
+trap "rm -rf '${work}'" EXIT
+
+if ! command -v nvim >/dev/null; then
+  tarball="${work}/nvim.tar.gz"
+  curl -fsSL --retry 3 -o "${tarball}" \
+    "https://github.com/neovim/neovim/releases/download/${NVIM_VERSION}/nvim-linux-x86_64.tar.gz"
+  echo "${NVIM_SHA256}  ${tarball}" | sha256sum -c -
+  tar -xzf "${tarball}" -C "${work}"
+  export PATH="${work}/nvim-linux-x86_64/bin:${PATH}"
+fi
+
+export HOME="${work}/home"
+export XDG_CONFIG_HOME="${HOME}/.config"
+export XDG_DATA_HOME="${HOME}/.local/share"
+export XDG_STATE_HOME="${HOME}/.local/state"
+export XDG_CACHE_HOME="${HOME}/.cache"
+
+mkdir -p "${XDG_CONFIG_HOME}/nvim"
+ln -s "${here}" "${HOME}/.dotfiles"
+ln -s "${here}/config/nvim/init.lua" "${XDG_CONFIG_HOME}/nvim/init.lua"
+
+# The first start clones packer, then installs and compiles every plugin
+echo "Installing plugins"
+nvim --headless -c 'autocmd User PackerComplete quitall' </dev/null >"${work}/install.log" 2>&1 || true
+
+if [[ ! -f "${XDG_DATA_HOME}/nvim/site/lua/packer_compiled.lua" ]]; then
+  echo "FAIL  plugin install"
+  cat "${work}/install.log"
+  exit 1
+fi
+
+"${here}/neovim/tests/run"
