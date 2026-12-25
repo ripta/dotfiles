@@ -6,7 +6,7 @@
 #          `claude.sb` (see `policies/sbpl/` directory).
 
 sandbox_params=()
-if [[ "${1:-}" = "--loopback" ]]
+if [[ "${1:-}" == "--loopback" ]]
 then
   # Allow connections to any loopback port, e.g. for Go httptest.
   # See allow-wide-loopback in policies/sbpl/common.sb.
@@ -15,7 +15,7 @@ then
 fi
 
 cmd_name="${1:-}"
-if [[ "${cmd_name}" = "" ]]
+if [[ "${cmd_name}" == "" ]]
 then
   echo "Usage: $0 [--loopback] <command> [args...]" 2>&1
   echo "" 2>&1
