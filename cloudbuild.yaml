@@ -1,9 +1,11 @@
 steps:
   - id: Security
-    name: gcr.io/$PROJECT_ID/langlinter-shell
+    name: docker.io/koalaman/shellcheck-alpine:v0.12.0@sha256:6c27438a73fe4eefccc8ec6043f212f3fa13c29d7588abc24338ecd11c4245dd
     env:
       - TERM=linux
-    entrypoint: ./build-scripts/lint
+    entrypoint: sh
+    # lint needs bash, and tput from ncurses
+    args: ['-c', 'apk add --no-cache bash ncurses && exec ./build-scripts/lint']
   - id: Zsh
     name: docker.io/zshusers/zsh:5.9@sha256:fbf7d12732ea085564d6900c40d044f9860e495f905018d34b5e1c2e1fbf878b
     waitFor: ['-']
