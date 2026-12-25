@@ -21,6 +21,7 @@
 # Picked main -> ANTHROPIC_MODEL (and ANTHROPIC_DEFAULT_OPUS_MODEL if Opus); first matching sonnet/small_fast -> ANTHROPIC_DEFAULT_{SONNET,HAIKU}_MODEL.
 
 set -euo pipefail
+shopt -s inherit_errexit
 
 CONFIG="${HOME}/.bedrock-claude.json"
 
