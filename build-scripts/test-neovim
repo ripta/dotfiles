@@ -34,11 +34,10 @@ mkdir -p "${XDG_CONFIG_HOME}/nvim"
 ln -s "${here}" "${HOME}/.dotfiles"
 ln -s "${here}/config/nvim/init.lua" "${XDG_CONFIG_HOME}/nvim/init.lua"
 
-# The first start clones packer, then installs and compiles every plugin
+# The first start installs every plugin at its lockfile revision
 echo "Installing plugins"
-nvim --headless -c 'autocmd User PackerComplete quitall' </dev/null >"${work}/install.log" 2>&1 || true
-
-if [[ ! -f "${XDG_DATA_HOME}/nvim/site/lua/packer_compiled.lua" ]]; then
+if ! nvim --headless -c 'if v:errmsg != "" | cquit | endif' -c 'quitall' \
+  </dev/null >"${work}/install.log" 2>&1; then
   echo "FAIL  plugin install"
   cat "${work}/install.log"
   exit 1

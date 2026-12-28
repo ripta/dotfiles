@@ -15,13 +15,6 @@ if [[ $# -eq 0 ]]; then
   set -- "${tests_dir}"/*_spec.lua
 fi
 
-# Plugin configs run from packer's compiled file, not from plugins.lua
-plugins="${tests_dir}/../config/plugins.lua"
-compiled="${XDG_DATA_HOME:-${HOME}/.local/share}/nvim/site/lua/packer_compiled.lua"
-if [[ "${plugins}" -nt "${compiled}" ]]; then
-  echo "warning: plugins.lua is newer than packer_compiled.lua; run :PackerCompile" >&2
-fi
-
 failed=0
 for spec in "$@"; do
   name="$(basename "${spec}")"
