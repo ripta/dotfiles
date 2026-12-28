@@ -157,6 +157,8 @@ local function init(use)
           'rust', 'sql', 'svelte', 'terraform', 'toml', 'tsx',
           'typescript', 'vim', 'vimdoc', 'yaml',
         })
+      else
+        vim.notify('nvim-treesitter: tree-sitter CLI not found, skipping parser install', vim.log.levels.WARN)
       end
 
       local function start(buf)
