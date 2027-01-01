@@ -313,6 +313,8 @@
 # Useful URL aliases.
 [url "git@github.com:"]
     insteadOf = gh:
+    # Push over ssh, even where the remote is https, so a push never asks the keychain
+    pushInsteadOf = https://github.com/
 [url "git://gist.github.com/"]
     insteadOf = gist:
 
